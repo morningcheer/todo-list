@@ -338,8 +338,10 @@ the credit fields even for CC0.
 | M5 | tray/notifications/autostart/updater + dual-platform packaging and signing | 1 week |
 | M6 | optional companion, location and growth model pending review (§12) | deferred |
 
-M1 and M1.5 are complete as of 2026-12-15. The v0.1 collection target remains M1 + M2 + one 20-entry series
-and a basic reveal animation.
+M1 and M1.5 are complete as of 2026-12-15. The first milestone release, v0.1.0, covers both.
+Release Please prepares a single release PR for each milestone. Merging it publishes the tag
+and GitHub Release. The collection target remains M1 + M2 + one 20-entry series and a basic
+reveal animation. Installer packaging and signing remain in M5.
 
 **Working method (user, 2026-12-10).** Every milestone opens with a design pass *before*
 implementation: what the screen does, what the state model is, and a mockup — plain HTML/CSS or SVG

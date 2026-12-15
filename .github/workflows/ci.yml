@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -40,5 +41,5 @@ jobs:
           workspaces: src-tauri
       - run: cargo fmt --check
         working-directory: src-tauri
-      - run: cargo check
+      - run: cargo check --locked
         working-directory: src-tauri

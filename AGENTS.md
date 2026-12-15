@@ -75,6 +75,10 @@ commit.
 Pull requests explain what changed and why, link the related issue, show a screenshot for UI
 changes, and confirm `npm test` and `npm run lint` pass. Squash-merge to keep `main` linear.
 
+Release Please maintains a single release PR for the desktop app. Merge it at milestone
+completion after checking the changelog, aligned npm/Tauri/Cargo versions and CI. See
+[Milestone releases](README.md#milestone-releases). Keep the release PR title and labels intact.
+
 ## Windows and the Desk Companion
 
 The app may open more than one webview window (the desk companion, dialogs). These rules keep that

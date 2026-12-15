@@ -26,6 +26,24 @@ npm run test:e2e   # Playwright, against webkit and chromium
 npm run lint       # ESLint + Prettier
 ```
 
+## Milestone releases
+
+[Release Please](https://github.com/googleapis/release-please-action) maintains a release PR on
+pushes to `main`. Use Conventional Commits in squash titles. Keep the PR open during development.
+At milestone completion, review the generated `CHANGELOG.md`, version changes and CI results,
+then squash-merge the release PR. The next run tags the merge commit and publishes a GitHub
+Release. Desktop installers and signing are planned for M5.
+
+The first release covers M1 and M1.5 together at `v0.1.0`. The manifest starts at `0.0.0`
+because no version has shipped. Before 1.0, features and breaking changes bump the minor
+version and fixes alone bump the patch. A docs-only change may produce no release PR.
+
+For the default GitHub token, enable **Allow GitHub Actions to create and approve pull requests**
+under **Settings → Actions → General**. If CI does not start on a bot-created PR, run **Actions →
+CI → Run workflow** on the release branch. For automatic PR checks, set the Actions secret
+`RELEASE_PLEASE_TOKEN` to a repository-scoped token with read/write access to Contents,
+Pull requests and Issues. To retry release processing, run **Release Please** on `main`.
+
 ## Layout
 
 | Path           | Role                                                              |
