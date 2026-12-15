@@ -16,3 +16,7 @@ it('keeps the release manifest, npm, Tauri and Cargo versions aligned', () => {
     expect(read(file), file).toContain(`name = "museum"\nversion = "${version}"`);
   }
 });
+
+it('preserves the application identifier used to locate the task database', () => {
+  expect(JSON.parse(read('src-tauri/tauri.conf.json')).identifier).toBe('com.morningcheer.museum');
+});
