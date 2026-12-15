@@ -1,0 +1,10 @@
+dist
+node_modules
+src-tauri/target
+src-tauri/gen
+coverage
+test-results
+playwright-report
+app-icon.png
+docs
+.scratch

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 30">
+  <defs>
+    <linearGradient id="back" x1="26" y1="15" x2="34" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff9e6"/>
+      <stop offset=".35" stop-color="#f6e7c3"/>
+      <stop offset=".72" stop-color="#dec18f"/>
+      <stop offset="1" stop-color="#f4e2b9"/>
+    </linearGradient>
+    <radialGradient id="crease" gradientTransform="translate(29 19) rotate(-32) scale(19 6)" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1">
+      <stop stop-color="#936433" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#936433" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#crease)" d="M0 0H44V30H0Z"/>
+  <path fill="url(#back)" d="M12 29 C25 27 27 14 35 14 Q42 14 44 8 V30 H12Z"/>
+</svg>

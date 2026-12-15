@@ -1,0 +1,13 @@
+dist
+coverage
+tsconfig.*.tsbuildinfo
+node_modules
+src-tauri/target/
+src-tauri/gen/schemas/
+test-results/
+playwright-report/
+.env
+.env.*
+
+# Local working notes, prototypes and review artifacts
+/.scratch/

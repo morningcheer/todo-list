@@ -1,0 +1,68 @@
+@font-face {
+  font-family: 'Museum Rounded';
+  src: url('/fonts/rounded-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Museum Rounded';
+  src: url('/fonts/rounded-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* Design tokens — docs/design.md §7. Light, flat, soft-cute. Never a dark museum. */
+:root {
+  --surface-cream: #fff4d9;
+  --surface-oat: #f4e5bb;
+  --ink: #6b5545;
+  --ink-soft: #8c7867;
+  --accent-apricot: #f7b579;
+  --accent-matcha: #a8cb9b;
+  --accent-cerulean: #9cc4e4;
+  --accent-lilac: #c3b2dc;
+
+  /* Semantic aliases. Components read these, never the raw palette. */
+  --surface-wood:
+    repeating-linear-gradient(2deg, transparent 0 21px, #d18b4630 22px 23px, transparent 24px 40px),
+    linear-gradient(115deg, #f3c68f, #eeb478 72%, #f2c188);
+  --surface: var(--surface-cream);
+  --surface-raised: #fffaf0;
+  --control-peach: #ffebc9;
+  --control-selected: #dbe5aa;
+  --surface-2: var(--surface-oat);
+  --ink-strong: #432f26;
+  --border: #ac8b6580;
+  --urgent-ink: #804631;
+  --receipt-ink: #365532;
+  --shadow-paper: 0 3px 7px rgb(81 49 24 / 27%);
+  --text: var(--ink);
+  --text-muted: var(--ink);
+  --accent: var(--accent-apricot);
+
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-card: 0 2px 0 rgb(107 85 69 / 8%);
+
+  --font-ui: 'Museum Rounded', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-display: var(--font-ui);
+  --type-label: 0.8125rem;
+  --type-control: 0.875rem;
+  --type-title: 1.125rem;
+  --weight-medium: 500;
+  --control-height: 36px;
+  --control-inset: 12px;
+  --control-hover: #ffebcd;
+  --control-pressed: #ffd49e;
+  --control-disabled: #eee6da;
+  --disabled-ink: #796f62;
+  --focus: #526331;
+  --error: #953e31;
+  --focus-ring: 2px solid var(--focus);
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+}

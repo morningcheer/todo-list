@@ -1,0 +1,72 @@
+.category-settings {
+  display: grid;
+  gap: 12px;
+}
+
+.category-settings h3,
+.category-settings p {
+  margin-block: 0;
+}
+
+.category-settings__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.category-settings__form .category-label {
+  align-self: center;
+  margin-right: auto;
+  max-width: 45%;
+  overflow-wrap: anywhere;
+  font-size: var(--type-title);
+}
+
+.category-settings__form label:first-of-type {
+  flex: 1 0 min(100%, 12rem);
+}
+
+.category-settings__form input {
+  min-inline-size: 0;
+}
+
+.category-settings__form input[type='color'] {
+  padding: 4px;
+}
+
+.category-settings__reason {
+  flex-basis: 100%;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.category-settings h3 {
+  display: flex;
+  justify-content: space-between;
+}
+.category-settings h3 span {
+  font-size: var(--type-control);
+  font-weight: 400;
+}
+.category-settings__form button[aria-label] {
+  display: grid;
+  place-items: center;
+  border-color: transparent;
+  background: transparent;
+}
+.category-settings .category-label__swatch {
+  width: 1.2em;
+  height: 1.2em;
+  border: none;
+}
+.category-settings form:last-child .category-settings__form {
+  border: 0;
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+}

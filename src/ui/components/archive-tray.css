@@ -1,0 +1,113 @@
+.workbench .archive-tray {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: 1px solid transparent;
+  background: url('/workbench/workbench-paper-tray.webp') center / 100% 100% no-repeat;
+  transform-origin: center bottom;
+}
+
+.workbench .archive-tray:not(:disabled):hover {
+  border-color: transparent;
+}
+
+.archive-tray__label {
+  position: absolute;
+  inset: 53% 2% auto;
+  color: var(--ink-strong);
+  font-size: 1.02rem;
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+
+.archive-tray__stack {
+  position: absolute;
+  inset: 10% 13% auto;
+  display: flex;
+  height: 35%;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 0 0 12px 12px;
+  pointer-events: none;
+}
+
+.archive-tray__sheet {
+  flex: 0 0 20px;
+  width: 91%;
+  border: 1px solid var(--border);
+  border-radius: 6px 6px 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-paper);
+}
+
+.archive-tray__sheet + .archive-tray__sheet {
+  margin-top: -13px;
+  background: var(--surface-raised);
+}
+
+.archive-tray[data-received='true'] {
+  animation: tray-rebound 470ms cubic-bezier(0.19, 0.78, 0.42, 1) both;
+}
+.archive-tray[data-received='true'] .archive-tray__sheet:last-child {
+  transform-origin: bottom;
+  animation: paper-rebound 470ms cubic-bezier(0.19, 0.78, 0.42, 1) both;
+}
+
+.archive-tray__receipt {
+  position: absolute;
+  z-index: 4;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.workbench .archive-tray__receipt button {
+  min-height: 28px;
+  padding-block: 3px;
+  border-radius: 99px;
+}
+
+@keyframes tray-rebound {
+  0%,
+  100% {
+    transform: none;
+  }
+  27% {
+    transform: translateY(3px) scale(1.018, 0.955);
+  }
+  62% {
+    transform: translateY(-2px) scale(0.997, 1.022);
+  }
+}
+@keyframes paper-rebound {
+  0%,
+  100% {
+    transform: none;
+  }
+  44% {
+    transform: translateY(-7px) rotate(-2deg);
+  }
+  72% {
+    transform: translateY(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-tray[data-received='true'],
+  .archive-tray[data-received='true'] .archive-tray__sheet:last-child {
+    animation: none;
+  }
+}
+
+.archive-tray__sheet:last-child::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--accent-matcha);
+  border-radius: 4px 0 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}

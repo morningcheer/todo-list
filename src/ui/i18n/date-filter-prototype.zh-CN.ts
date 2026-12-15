@@ -1,0 +1,26 @@
+/** Copy for the disposable workbench date-filter comparison. */
+export const dateFilterPrototypeCopy = {
+  demo: '日期筛选原型',
+  combined: '一个日期胶囊',
+  split: '依据和范围分开',
+  apply: '应用范围',
+  close: '关闭日期筛选',
+  add: '添加',
+  enterMuseum: '进馆',
+  allCategoriesShort: '全部',
+  selectedValue: (label: string, value: string) => `${label}，当前为${value}`,
+  monthTitle: (year: number, month: number) => `${year} 年 ${month} 月`,
+  archiveCount: (name: string, count: number) => `${name} · ${count}`,
+  archivedSlips: ['更新项目进度', '归整展签'],
+  extraCategories: {
+    craft: '手作',
+    reading: '阅读',
+    home: '居家',
+    trips: '出行',
+    ideas: '灵感',
+  },
+  date: (iso: string) => `演示日期 ${iso}`,
+  taskCount: (count: number) => `显示 ${count} 项`,
+  empty: '这个范围内没有任务',
+  slips: ['准备周会', '提交报销', '整理访谈笔记', '确认交付版本', '审完设计稿', '梳理反馈'],
+} as const;

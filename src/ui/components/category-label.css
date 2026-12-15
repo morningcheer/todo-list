@@ -1,0 +1,13 @@
+.category-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
+}
+
+.category-label__swatch {
+  flex: 0 0 auto;
+  width: 0.75em;
+  height: 0.75em;
+  border: 1px solid var(--text-muted);
+  border-radius: 50%;
+}

@@ -1,0 +1,26 @@
+[package]
+name = "museum"
+version = "0.1.0"
+description = "A desktop todo app where completion collects museum specimens"
+authors = ["you"]
+edition = "2021"
+
+[lib]
+name = "museum_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+panic = "abort"
