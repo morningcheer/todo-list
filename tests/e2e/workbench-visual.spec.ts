@@ -70,11 +70,13 @@ test('keeps the cloth below the toolbar, the title unboxed and the fold still', 
 });
 
 test('the Museum round trip preserves the desk filters and position', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const capture = page.getByRole('textbox', { name: labels.captureTitle });
   await capture.fill('Prepare a talk');
   await capture.press('Enter');
   const slip = page.getByRole('button', { name: 'Prepare a talk', exact: true });
+  await page.evaluate(() => document.fonts.ready);
   await expect(slip).toBeVisible();
   const original = (await slip.boundingBox())!;
   await page.mouse.move(original.x + 35, original.y + 22);
