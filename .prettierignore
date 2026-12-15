@@ -8,3 +8,6 @@ playwright-report
 app-icon.png
 docs
 .scratch
+
+# Release Please owns the generated Markdown formatting.
+/CHANGELOG.md
