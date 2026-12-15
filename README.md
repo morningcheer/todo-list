@@ -15,6 +15,18 @@ look at.
 free placement, category management and an annual archive. The collection loop above
 is planned for later milestones. See [the roadmap](docs/design.md#10-roadmap).
 
+## Run on Windows x64
+
+Download the `Museum-vX.Y.Z-windows-x64.zip` asset from
+[Releases](https://github.com/morningcheer/todo-list/releases), extract the whole archive
+and open `Museum/Museum.exe`. ZIP downloads start with v0.1.1. The executable is unsigned
+and needs the Microsoft Edge WebView2 Runtime. Windows may show a SmartScreen warning.
+Closing the window leaves Museum running in the tray. Use the tray menu to quit.
+
+The ZIP requires no installer. The database lives at
+`%APPDATA%\com.morningcheer.museum\museum.db`. Copying the ZIP to another computer does
+not transfer your tasks. Builds through v0.1.0 used the separate `com.museum.desktop` directory.
+
 ## Develop
 
 ```bash
@@ -32,7 +44,9 @@ npm run lint       # ESLint + Prettier
 pushes to `main`. Use Conventional Commits in squash titles. Keep the PR open during development.
 At milestone completion, review the generated `CHANGELOG.md`, version changes and CI results,
 then squash-merge the release PR. The next run tags the merge commit and publishes a GitHub
-Release. Desktop installers and signing are planned for M5.
+Release. A Windows job builds the tagged source, extracts the ZIP and checks that the app
+opens a responsive window before uploading the archive. Retry failed jobs from the original
+release run if packaging fails. Desktop installers and signing are planned for M5.
 
 The first release covers M1 and M1.5 together at `v0.1.0`. The manifest starts at `0.0.0`
 because no version has shipped. Before 1.0, features and breaking changes bump the minor

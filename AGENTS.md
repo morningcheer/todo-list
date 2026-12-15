@@ -39,7 +39,8 @@ without Tauri or a DOM.
 | `npm run build`     | Type-check and emit the production bundle to `dist/` |
 | `cargo fmt --check` | Rust formatting, run from `src-tauri/`               |
 
-Run `npm test` and `npm run lint` before committing.
+Run `npm test` and `npm run lint` before committing. Hosted CI runs on Windows, including both
+Playwright engines and screenshots. Verify macOS-specific behavior on a local Mac.
 
 ## Coding Style & Naming Conventions
 
@@ -78,6 +79,7 @@ changes, and confirm `npm test` and `npm run lint` pass. Squash-merge to keep `m
 Release Please maintains a single release PR for the desktop app. Merge it at milestone
 completion after checking the changelog, aligned npm/Tauri/Cargo versions and CI. See
 [Milestone releases](README.md#milestone-releases). Keep the release PR title and labels intact.
+Verify the Windows x64 ZIP on the GitHub Release after the packaging job completes.
 
 ## Windows and the Desk Companion
 

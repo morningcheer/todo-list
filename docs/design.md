@@ -363,7 +363,9 @@ and timers by a test that walks the directory.
 
 ## 11. Platform notes: developing on macOS, using on Windows
 
-- Data lives under `app_data_dir` via the Tauri path API; never a hardcoded home path.
+- The SQL plugin resolves `sqlite:museum.db` under Tauri's `app_config_dir`.
+  On Windows the database is `%APPDATA%\com.morningcheer.museum\museum.db`.
+  The Windows x64 ZIP ships from v0.1.1 and stores no tasks next to the executable.
 - WebView2 requires the Evergreen runtime: preinstalled on Windows 11, bootstrapped otherwise.
 - Ship the CJK display font inside the bundle; do not rely on a system fallback.
 - Support 125% / 150% display scaling; deliver art at 1x and 2x, and express motion offsets in
@@ -377,9 +379,9 @@ and timers by a test that walks the directory.
   `core:window:default` grants 28 permissions — all getters plus `internal-toggle-maximize` — so a
   webview-side `hide()`/`show()`/`close()` would each need its own `core:window:allow-*` entry.
 - Notifications: request permission on macOS, use toast on Windows, and degrade to in-app notices.
-- CI builds a macOS and a Windows matrix; personal-use builds may skip signing (expect a
-  SmartScreen prompt on first run).
-- Tests run against both `webkit` and `chromium` projects.
+- Routine CI runs on Windows, including the Playwright `webkit` and `chromium` projects and
+  their screenshots. Check native WKWebView, fonts, tray and window behavior on a local Mac
+  when changing platform-specific code or preparing a macOS build.
 
 ## 12. The companion: a window on the desk
 
@@ -543,11 +545,9 @@ The close-and-hide questions in §12.4 are the **cheapest** items on this list �
 
 ## 13. Open questions
 
-1. **Product name.** Working title throughout this repo is *Museum*. Rename is cheap before the
-   first release; the one sticky value is the Tauri bundle identifier, which breaks auto-update if
-   changed post-release. M0 set it to `com.museum.desktop` purely so the scaffold builds — it is a
-   placeholder and the only thing that must be settled before the first public build (M5), not before
-   any feature work.
+1. **Bundle identifier resolved (2026-12-15).** Use `com.morningcheer.museum` for Museum
+   from v0.1.1 onward. Keep this identifier stable across updates. Development builds through
+   v0.1.0 used `com.museum.desktop` and have a separate data directory.
 2. ~~**Curator's name.**~~ **Resolved 2026-12-10: 司鸮**, short form 阿鸮, addressed as 馆长 (§7.1).
 3. **The first Nature Hall series' 20 entries.** Minerals are the proposed starting point:
    open-access imagery is consistently high quality, generated art stays uniform, and "looks like

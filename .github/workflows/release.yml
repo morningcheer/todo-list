@@ -20,7 +20,81 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v4
+        id: please
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+    outputs:
+      tag: ${{ steps.please.outputs.release_created == 'true' && steps.please.outputs.tag_name || '' }}
+
+  windows:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ needs.release.outputs.tag }}
+      ASSET: Museum-${{ needs.release.outputs.tag }}-windows-x64.zip
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run tauri -- build --no-bundle -- --locked
+      - name: Package and launch the extracted application
+        run: |
+          if ("v$((Get-Content package.json -Raw | ConvertFrom-Json).version)" -ne $env:TAG) {
+            throw 'Tag and package version differ'
+          }
+          New-Item -ItemType Directory Museum
+          Copy-Item src-tauri/target/release/museum.exe Museum/Museum.exe
+          Copy-Item LICENSE, public/fonts/OFL.txt, public/fonts/rounded-OFL.txt Museum
+          Compress-Archive -Path Museum -DestinationPath $env:ASSET
+          $dir = Join-Path $env:RUNNER_TEMP 'smoke'
+          Expand-Archive $env:ASSET $dir
+          $app = Start-Process "$dir/Museum/Museum.exe" -WorkingDirectory $dir -PassThru
+          try {
+            for ($i = 0; $i -lt 30; $i++) {
+              Start-Sleep -Seconds 1
+              $app.Refresh()
+              if ($app.HasExited) { throw "Museum exited with $($app.ExitCode)" }
+              if ($app.MainWindowHandle -ne 0 -and $app.Responding) { break }
+            }
+            if (!$app.MainWindowHandle -or !$app.Responding) { throw 'No responsive window' }
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: ${{ env.ASSET }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    needs: [release, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-zip
+      - name: Attach ZIP without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+          ASSET: Museum-${{ needs.release.outputs.tag }}-windows-x64.zip
+        run: gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY"

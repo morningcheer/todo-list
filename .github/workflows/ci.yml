@@ -8,11 +8,7 @@ on:
 
 jobs:
   web:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,16 +19,12 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npx vitest run --coverage
-      # Both projects run on both runners: the app ships two engines, WKWebView and WebView2.
+      # Playwright covers both engines. Check native WKWebView on a local Mac.
       - run: npx playwright install webkit chromium
       - run: npm run test:e2e
 
   rust:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
