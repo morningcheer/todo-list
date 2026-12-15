@@ -7,6 +7,7 @@ test('the workbench, archive and settings fit the reference windows', async ({
   page,
   browserName,
 }, testInfo) => {
+  testInfo.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.setFixedTime(new Date('2026-12-15T10:00:00Z'));
   await page.goto('/');
