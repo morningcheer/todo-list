@@ -1,14 +1,23 @@
 import type { DeskPlacement, DeskPoint } from '../../domain/desk-placement';
 
-export const deskSurface = { width: 1120, height: 630 };
+const baseSize = { width: 1120, height: 630 };
 export const slipSize = { width: 216, height: 104 };
+const edgeInset = 16;
 
-export const deskReservations = {
-  curator: { left: 946, top: 343, width: 144, height: 124 },
-  ornament: { left: 981, top: 485, width: 116, height: 119 },
-  tray: { left: 773, top: 482, width: 196, height: 126 },
-};
-export const trayLanding = { x: 871, y: 526 };
+export function deskLayout(frameWidth = baseSize.width, frameHeight = baseSize.height) {
+  const scale = Math.min(frameWidth / baseSize.width, frameHeight / baseSize.height);
+  const width = Math.round(frameWidth / scale);
+  const height = Math.round(frameHeight / scale);
+  const reservations = {
+    curator: { left: width - 174, top: height - 287, width: 144, height: 124 },
+    ornament: { left: width - 139, top: height - 145, width: 116, height: 119 },
+    tray: { left: width - 347, top: height - 148, width: 196, height: 126 },
+  };
+  const trayLanding = { x: reservations.tray.left + 98, y: reservations.tray.top + 44 };
+  return { width, height, scale, reservations, trayLanding };
+}
+
+export type DeskLayout = ReturnType<typeof deskLayout>;
 
 const reserveMargin = 10;
 const slots: DeskPoint[] = [
@@ -27,28 +36,35 @@ const slots: DeskPoint[] = [
   { x: 388, y: 458 },
 ];
 
-export function slipPosition({ slot, x, y }: DeskPlacement): DeskPoint {
-  if (x !== null && y !== null) return constrainSlip({ x, y });
-  const origin = slots[slot % slots.length] ?? { x: 58, y: 68 };
+export function slipPosition({ slot, x, y }: DeskPlacement, desk: DeskLayout): DeskPoint {
+  const origin = slots[slot % slots.length] ?? slots[0]!;
   const drift = (Math.floor(slot / slots.length) % 5) * 4;
-  const staggered = constrainSlip({ x: origin.x + drift, y: origin.y + drift });
-  return fitsDesk(staggered) ? staggered : origin;
+  const point = boundSlip({ x: x ?? origin.x + drift, y: y ?? origin.y + drift }, desk);
+  if (fitsDesk(point, desk)) return point;
+  if (x === null) return origin;
+
+  // A smaller window can bring the tray or curator under a saved slip.
+  // Project it clear of the objects without changing its stored position.
+  const left = { ...point };
+  const above = { ...point };
+  for (const item of Object.values(desk.reservations)) {
+    if (point.y + slipSize.height > item.top - reserveMargin)
+      left.x = Math.min(left.x, item.left - reserveMargin - slipSize.width);
+    if (point.x + slipSize.width > item.left - reserveMargin)
+      above.y = Math.min(above.y, item.top - reserveMargin - slipSize.height);
+  }
+  return point.x - left.x < point.y - above.y ? left : above;
 }
 
-export function boundSlip(point: DeskPoint): DeskPoint {
+export function boundSlip(point: DeskPoint, desk: DeskLayout): DeskPoint {
   return {
-    x: Math.max(45, Math.min(point.x, 1060 - slipSize.width)),
-    y: Math.max(63, Math.min(point.y, 565 - slipSize.height)),
+    x: Math.max(edgeInset, Math.min(point.x, desk.width - edgeInset - slipSize.width)),
+    y: Math.max(edgeInset, Math.min(point.y, desk.height - edgeInset - slipSize.height)),
   };
 }
 
-export function constrainSlip(point: DeskPoint): DeskPoint {
-  const { x, y } = boundSlip(point);
-  return { x: Math.round(x), y: Math.round(y) };
-}
-
-export function fitsDesk(point: DeskPoint): boolean {
-  return Object.values(deskReservations).every(
+export function fitsDesk(point: DeskPoint, desk: DeskLayout): boolean {
+  return Object.values(desk.reservations).every(
     ({ left: x, top: y, width, height }) =>
       point.x + slipSize.width <= x - reserveMargin ||
       point.y + slipSize.height <= y - reserveMargin ||

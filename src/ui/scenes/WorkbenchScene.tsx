@@ -25,7 +25,7 @@ import WeekPicker, { describeWeek } from '../components/WeekPicker';
 import CategoryFilters from '../components/CategoryFilters';
 import SlipStacks from '../components/SlipStacks';
 import TaskSlip from '../components/TaskSlip';
-import { deskReservations, deskSurface } from '../components/desk-surface';
+import { deskLayout } from '../components/desk-surface';
 import DeskDetails from '../components/DeskDetails';
 import '../components/workbench-planning.css';
 import './workbench-desk.css';
@@ -114,6 +114,7 @@ export default function WorkbenchScene({
   const [filing, setFiling] = useState<Task | null>(null);
   const capture = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [layout, setLayout] = useState(() => deskLayout());
   const deskFrame = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -156,12 +157,7 @@ export default function WorkbenchScene({
     if (!frame) return;
     const fitDesk = () => {
       if (!frame.clientWidth || !frame.clientHeight) return;
-      const scale = Math.min(
-        frame.clientWidth / deskSurface.width,
-        frame.clientHeight / deskSurface.height,
-      );
-      frame.style.setProperty('--desk-scale', String(scale));
-      frame.style.setProperty('--label-size', Math.max(12, 12 / scale) + 'px');
+      setLayout(deskLayout(frame.clientWidth, frame.clientHeight));
     };
     fitDesk();
     if (typeof ResizeObserver === 'undefined') return;
@@ -608,14 +604,18 @@ export default function WorkbenchScene({
               className="workbench__desk"
               style={
                 {
-                  ...deskSurface,
+                  width: layout.width,
+                  height: layout.height,
+                  '--desk-scale': layout.scale,
+                  '--label-size': Math.max(12, 12 / layout.scale) + 'px',
                   '--filing-duration': `${filingMilliseconds}ms`,
                   '--arrival-duration': `${arrivalMilliseconds}ms`,
                 } as CSSProperties
               }
             >
-              <DeskDetails ambience={ambience} onEnter={() => openView('museum')} />
+              <DeskDetails desk={layout} ambience={ambience} onEnter={() => openView('museum')} />
               <ArchiveTray
+                desk={layout}
                 count={completedToday}
                 received={received && canAnimateDesk()}
                 onOpen={() => openView('archive')}
@@ -625,14 +625,15 @@ export default function WorkbenchScene({
                   className="archive-tray__receipt"
                   style={{
                     right:
-                      deskSurface.width - deskReservations.tray.left - deskReservations.tray.width,
-                    bottom: deskSurface.height - deskReservations.tray.top + 4,
+                      layout.width - layout.reservations.tray.left - layout.reservations.tray.width,
+                    bottom: layout.height - layout.reservations.tray.top + 4,
                   }}
                 >
                   {receipt}
                 </div>
               )}
               <SlipStacks
+                desk={layout}
                 categories={desk.categories}
                 tasks={filing ? [] : visibleTasks}
                 positions={placementByTask}
@@ -644,6 +645,7 @@ export default function WorkbenchScene({
                     {slips.map((task, index) =>
                       fanned.has(task.id) ? null : (
                         <TaskSlip
+                          desk={layout}
                           key={task.id}
                           task={task}
                           today={today}

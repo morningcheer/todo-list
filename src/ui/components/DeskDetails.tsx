@@ -1,11 +1,13 @@
 import type { Ambience } from '../../domain/types';
 import { copy } from '../i18n/zh-CN';
-import { deskReservations } from './desk-surface';
+import type { DeskLayout } from './desk-surface';
 
 export default function DeskDetails({
+  desk,
   ambience,
   onEnter,
 }: {
+  desk: DeskLayout;
   ambience: Ambience;
   onEnter: () => void;
 }) {
@@ -15,7 +17,7 @@ export default function DeskDetails({
       <button
         type="button"
         className="desk-curator"
-        style={deskReservations.curator}
+        style={desk.reservations.curator}
         aria-label={copy.museum.entrance}
         title={copy.curator.name + ' · ' + copy.curator.title}
         onClick={onEnter}
@@ -27,7 +29,7 @@ export default function DeskDetails({
           className="desk-ornament"
           aria-hidden="true"
           style={{
-            ...deskReservations.ornament,
+            ...desk.reservations.ornament,
             backgroundImage: `url('/workbench/${ambience.ornament}.svg')`,
           }}
         />

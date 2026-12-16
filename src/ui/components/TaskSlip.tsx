@@ -13,15 +13,7 @@ import { taskDateSignals } from '../../game/workbench-planning';
 import { copy } from '../i18n/zh-CN';
 import CategoryLabel from './CategoryLabel';
 import CompletionSeal, { sealHoldMilliseconds } from './CompletionSeal';
-import {
-  boundSlip,
-  constrainSlip,
-  deskSurface,
-  fitsDesk,
-  slipPosition,
-  slipSize,
-  trayLanding,
-} from './desk-surface';
+import { boundSlip, type DeskLayout, fitsDesk, slipPosition, slipSize } from './desk-surface';
 
 const labels = copy.workbench;
 const dragThreshold = 6;
@@ -31,7 +23,7 @@ type Drag = {
   clientX: number;
   clientY: number;
   origin: DeskPoint;
-  scale: DeskPoint;
+  desk: DeskLayout;
   point: DeskPoint | null;
   frame: number | null;
 };
@@ -40,6 +32,7 @@ export default function TaskSlip({
   task,
   category,
   today,
+  desk,
   placement,
   frontLayer,
   saving,
@@ -52,6 +45,7 @@ export default function TaskSlip({
   task: Task;
   category?: Category;
   today: string;
+  desk: DeskLayout;
   placement: DeskPlacement;
   frontLayer: number;
   saving: boolean;
@@ -68,7 +62,8 @@ export default function TaskSlip({
   const suppressClick = useRef(false);
   const [dragging, setDragging] = useState(false);
   const [placing, setPlacing] = useState(false);
-  const point = slipPosition(placement);
+  const point = slipPosition(placement, desk);
+  const { trayLanding } = desk;
   const { overdueDays, slippedWeeks } = taskDateSignals(task, today);
   const due =
     overdueDays > 0
@@ -116,16 +111,12 @@ export default function TaskSlip({
 
   function beginDrag(event: PointerEvent<HTMLButtonElement>) {
     if (!event.isPrimary || event.button !== 0 || placing || interaction.current) return;
-    const plane = event.currentTarget.closest('.workbench__desk')?.getBoundingClientRect();
     interaction.current = {
       pointerId: event.pointerId,
       clientX: event.clientX,
       clientY: event.clientY,
       origin: point,
-      scale: {
-        x: plane?.width ? plane.width / deskSurface.width : 1,
-        y: plane?.height ? plane.height / deskSurface.height : 1,
-      },
+      desk,
       point: null,
       frame: null,
     };
@@ -143,10 +134,13 @@ export default function TaskSlip({
       suppressClick.current = true;
       setDragging(true);
     }
-    drag.point = boundSlip({
-      x: drag.origin.x + dx / drag.scale.x,
-      y: drag.origin.y + dy / drag.scale.y,
-    });
+    drag.point = boundSlip(
+      {
+        x: drag.origin.x + dx / drag.desk.scale,
+        y: drag.origin.y + dy / drag.desk.scale,
+      },
+      drag.desk,
+    );
     if (drag.frame !== null) return;
     drag.frame = window.requestAnimationFrame(() => {
       drag.frame = null;
@@ -161,8 +155,8 @@ export default function TaskSlip({
     if (drag.frame !== null) window.cancelAnimationFrame(drag.frame);
     if (!drag.point) return;
     setDragging(false);
-    const destination = constrainSlip(drag.point);
-    if (!fitsDesk(destination)) {
+    const destination = { x: Math.round(drag.point.x), y: Math.round(drag.point.y) };
+    if (!fitsDesk(destination, desk)) {
       clearOffset();
       return;
     }

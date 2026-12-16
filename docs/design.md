@@ -194,8 +194,11 @@ Design tokens (semantic; seasons change values, never structure):
   small bounce → the specimen fills in from line art to solid colour → the curator flaps twice and
   presents the card → the specimen settles into its case.
 
-**M1 workbench.** Wood fills the window and the cloth starts below the toolbar. Saved slips, tray,
-curator marker, and specimen pad use a 1120 × 630 coordinate space that fits the available area.
+**M1 workbench.** Wood fills the window and the cloth starts below the toolbar. Use 1120 × 630 as
+the minimum logical desk size. Scale uniformly and extend the longer axis to fill the cloth.
+Slips can reach within 16 logical pixels of each edge and cover the decorative pencil at the
+lower left. Anchor the tray, curator marker and ornament at the lower right. When space shrinks,
+keep slips visible and clear of those objects without rewriting their saved coordinates.
 Dragging applies one visual translation per frame and commits the logical position on drop.
 Resizing never rewrites saved placement. The two control rows share an irregular SVG paper
 surface with a shallow shadow. Capture and its preset fields occupy the first

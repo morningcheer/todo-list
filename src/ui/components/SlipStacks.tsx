@@ -2,17 +2,17 @@ import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'reac
 import type { DeskPlacement, DeskPoint } from '../../domain/desk-placement';
 import type { Category, Task } from '../../domain/types';
 import { copy } from '../i18n/zh-CN';
-import { deskSurface, slipPosition, slipSize } from './desk-surface';
+import { type DeskLayout, slipPosition, slipSize } from './desk-surface';
 
 const labels = copy.workbench;
 type Member = { task: Task; point: DeskPoint; layer: number };
 const pageSize = 5;
 
-function stacksFor(tasks: Task[], positions: Map<string, DeskPlacement>) {
+function stacksFor(tasks: Task[], positions: Map<string, DeskPlacement>, desk: DeskLayout) {
   const rest = new Set<Member>();
   for (const task of tasks) {
     const placement = positions.get(task.id);
-    if (placement) rest.add({ task, point: slipPosition(placement), layer: placement.layer });
+    if (placement) rest.add({ task, point: slipPosition(placement, desk), layer: placement.layer });
   }
   const stacks: Member[][] = [];
   for (const first of rest) {
@@ -36,6 +36,7 @@ function stacksFor(tasks: Task[], positions: Map<string, DeskPlacement>) {
 }
 
 export default function SlipStacks({
+  desk,
   children,
   categories,
   tasks,
@@ -43,6 +44,7 @@ export default function SlipStacks({
   frontLayer,
   onRaise,
 }: {
+  desk: DeskLayout;
   children: (fanned: ReadonlySet<string>) => ReactNode;
   categories: Category[];
   tasks: Task[];
@@ -54,7 +56,7 @@ export default function SlipStacks({
   const [offset, setOffset] = useState(0);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const fan = useRef<HTMLDivElement>(null);
-  const stacks = useMemo(() => stacksFor(tasks, positions), [tasks, positions]);
+  const stacks = useMemo(() => stacksFor(tasks, positions, desk), [tasks, positions, desk]);
   const group = open && stacks.includes(open) ? open : null;
   const origin = group?.[0]?.point;
   const page = group?.slice(offset, offset + pageSize) ?? [];
@@ -115,10 +117,7 @@ export default function SlipStacks({
               left: origin.x,
               top: Math.max(
                 12,
-                Math.min(
-                  origin.y - (page.length - 1) * 48,
-                  deskSurface.height - 98 * page.length - 64,
-                ),
+                Math.min(origin.y - (page.length - 1) * 48, desk.height - 98 * page.length - 64),
               ),
             }}
           >
@@ -130,11 +129,17 @@ export default function SlipStacks({
                 key={task.id}
                 aria-label={labels.raiseSlip(task.title)}
                 style={{
-                  transform: `translateX(${(origin.x > 560 ? -1 : 1) * Math.sin((Math.PI * (index + 1)) / (page.length + 1)) * 36}px) rotate(${(index - (page.length - 1) / 2) * 2.5}deg)`,
+                  transform: `translateX(${(origin.x > desk.width / 2 ? -1 : 1) * Math.sin((Math.PI * (index + 1)) / (page.length + 1)) * 36}px) rotate(${(index - (page.length - 1) / 2) * 2.5}deg)`,
                 }}
                 onClick={async () => {
                   setOpen(null);
-                  await onRaise(task.id, point);
+                  const saved = positions.get(task.id);
+                  await onRaise(
+                    task.id,
+                    saved && saved.x !== null && saved.y !== null
+                      ? { x: saved.x, y: saved.y }
+                      : point,
+                  );
                   document.getElementById('slip-' + task.id)?.focus({ preventScroll: true });
                 }}
               >

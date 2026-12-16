@@ -168,3 +168,57 @@ test('archive tray keeps keyboard focus visible without a pointer border', async
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: labels.backToDesk })).toBeVisible();
 });
+
+test('a slip reaches the left cloth edge on a wide desk and covers the pencil', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const capture = page.getByRole('textbox', { name: labels.captureTitle });
+  await capture.fill('Use the whole cloth');
+  await capture.press('Enter');
+  const slip = page.locator('.task-slip');
+  const frame = page.locator('.workbench__desk-frame');
+  await expect(slip).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  async function dragTo(x: number, y: number) {
+    await slip.locator('.task-slip__body').hover();
+    await page.mouse.down();
+    await page.mouse.move(x, y, { steps: 5 });
+    await expect(slip).toHaveAttribute('data-dragging', 'true');
+    await page.mouse.up();
+    await expect(slip).toHaveAttribute('data-dragging', 'false');
+  }
+  const cloth = (await frame.boundingBox())!;
+  await dragTo(cloth.x + 5, cloth.y + cloth.height - 5);
+  const placed = (await slip.boundingBox())!;
+  const pencil = await page.locator('.workbench__desk').evaluate((desk) => {
+    const style = getComputedStyle(desk, '::before');
+    const box = desk.getBoundingClientRect();
+    const scale = box.width / desk.clientWidth;
+    return {
+      x: box.left + (parseFloat(style.left) + parseFloat(style.width) / 2) * scale,
+      y: box.bottom - (parseFloat(style.bottom) + parseFloat(style.height) / 2) * scale,
+    };
+  });
+  expect(pencil.x).toBeGreaterThan(placed.x);
+  expect(pencil.x).toBeLessThan(placed.x + placed.width);
+  expect(pencil.y).toBeGreaterThan(placed.y);
+  expect(pencil.y).toBeLessThan(placed.y + placed.height);
+  expect(placed.x - cloth.x).toBeLessThan(45);
+  expect(placed.x).toBeGreaterThanOrEqual(cloth.x);
+  expect(cloth.y + cloth.height - placed.y - placed.height).toBeLessThan(45);
+  expect(placed.y + placed.height).toBeLessThanOrEqual(cloth.y + cloth.height);
+  await page.reload();
+  await expect.poll(() => slip.boundingBox()).toEqual(placed);
+  await dragTo(cloth.x + cloth.width - 5, cloth.y + 5);
+  const right = (await slip.boundingBox())!;
+  expect(cloth.x + cloth.width - right.x - right.width).toBeLessThan(45);
+  expect(right.y - cloth.y).toBeLessThan(45);
+  await page.setViewportSize({ width: 900, height: 900 });
+  await expect(slip).toBeInViewport({ ratio: 0.999 });
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect.poll(() => slip.boundingBox()).toEqual(right);
+});

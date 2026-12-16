@@ -1,15 +1,17 @@
 import { useId } from 'react';
 import { copy } from '../i18n/zh-CN';
-import { deskReservations } from './desk-surface';
+import type { DeskLayout } from './desk-surface';
 import './archive-tray.css';
 
 const paperLimit = 5;
 
 export default function ArchiveTray({
+  desk,
   count,
   received,
   onOpen,
 }: {
+  desk: DeskLayout;
   count: number;
   received: boolean;
   onOpen: () => void;
@@ -20,7 +22,7 @@ export default function ArchiveTray({
     <button
       type="button"
       className="archive-tray"
-      style={deskReservations.tray}
+      style={desk.reservations.tray}
       data-received={received}
       aria-label={copy.workbench.archive}
       aria-describedby={countId}

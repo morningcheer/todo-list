@@ -126,7 +126,7 @@ it('cancels a lost pointer, rejects a reserved-area drop, and keeps the editor c
 
   fireEvent.pointerDown(body, point(70, 120));
   fireEvent.pointerMove(body, point(860, 490));
-  await waitFor(() => expect(slip.style.getPropertyValue('--drag-x')).toBe('786px'));
+  await waitFor(() => expect(slip.style.getPropertyValue('--drag-x')).toBe('790px'));
   expect(slip.style.left).toBe(origin);
   fireEvent.pointerUp(body, point(860, 490));
   fireEvent.click(body, { detail: 1 });
@@ -146,8 +146,8 @@ it('saves a clamped position and accepts keyboard activation after the drag', as
 
   await waitFor(() => {
     expect(slip.dataset.dragging).toBe('false');
-    expect(slip.style.left).toBe('45px');
-    expect(slip.style.top).toBe('63px');
+    expect(slip.style.left).toBe('16px');
+    expect(slip.style.top).toBe('16px');
   });
   body.focus();
   fireEvent.click(body, { detail: 0 });
@@ -156,8 +156,8 @@ it('saves a clamped position and accepts keyboard activation after the drag', as
   unmount();
   render(<App clock={clock} />);
   const restored = await screen.findByRole('button', { name: 'Order display labels' });
-  expect(restored.closest('li')?.style.left).toBe('45px');
-  expect(restored.closest('li')?.style.top).toBe('63px');
+  expect(restored.closest('li')?.style.left).toBe('16px');
+  expect(restored.closest('li')?.style.top).toBe('16px');
 });
 
 it('confirms a capture outside the filters selected while the save was pending', async () => {
